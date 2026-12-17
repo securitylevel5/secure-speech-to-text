@@ -1,5 +1,0 @@
-whisperx==3.8.6
-tiktoken
-python-dotenv
-openai
-transformers  # Optional: for --method transformers in utils/token_counter.py

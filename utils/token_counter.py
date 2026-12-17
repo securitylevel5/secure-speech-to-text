@@ -16,7 +16,7 @@ def count_tokens_tiktoken(text, model="gpt-4"):
     try:
         import tiktoken
     except ImportError:
-        print("Error: tiktoken not installed. Run: pip install tiktoken")
+        print("Error: tiktoken not installed. Run: uv sync")
         sys.exit(1)
     
     # Get the encoding for the model
@@ -35,7 +35,7 @@ def count_tokens_transformers(text, model_name="gpt2"):
     try:
         from transformers import AutoTokenizer
     except ImportError:
-        print("Error: transformers not installed. Run: pip install transformers")
+        print("Error: transformers not installed. Run: uv sync")
         sys.exit(1)
     
     tokenizer = AutoTokenizer.from_pretrained(model_name)

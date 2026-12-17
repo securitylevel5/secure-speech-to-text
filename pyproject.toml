@@ -1,0 +1,21 @@
+[project]
+name = "secure-speech-to-text"
+version = "0.1.0"
+description = "Local transcription of sensitive meetings with WhisperX, plus executive summaries from a local LLM."
+license = "MIT"
+# WhisperX supports >=3.10,<3.14. The Dockerfiles and .python-version use 3.13.
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "whisperx==3.8.6",
+    "tiktoken>=0.14.0",
+    "python-dotenv>=1.2.4",
+    "openai>=3.72.0",
+    # Only needed for --method transformers in utils/token_counter.py.
+    # Held on 4.x: whisperx 3.8.6 requires huggingface-hub<1.0.0 and
+    # transformers 5 requires huggingface-hub>=2.4.0.
+    "transformers>=4.57.6,<5",
+]
+
+[tool.uv]
+# Scripts run from the repo root. There is no importable package to build.
+package = false

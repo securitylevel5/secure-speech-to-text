@@ -8,7 +8,6 @@ executive_summary.md
 *.wav
 *.zip
 *.txt
-!requirements.txt
 *.m4a
 
 # Input/Output folders (keep folders, ignore contents)
