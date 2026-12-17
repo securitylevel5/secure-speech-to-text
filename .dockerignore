@@ -36,7 +36,7 @@ output/*
 recording.txt
 executive_summary.md
 
-# *.txt is excluded for transcripts, but requirements.txt must stay copyable:
-# both Dockerfiles do `COPY requirements.txt .` before the main COPY.
+# *.txt is excluded for transcripts. The dependency files the Dockerfiles
+# copy before the main COPY (pyproject.toml, uv.lock) are not matched by
+# anything in this file.
 *.txt
-!requirements.txt

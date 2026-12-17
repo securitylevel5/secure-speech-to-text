@@ -21,9 +21,7 @@ RUN apt-get update && apt-get install -y \
     && add-apt-repository ppa:deadsnakes/ppa \
     && apt-get update && apt-get install -y \
     python3.13 \
-    python3.13-venv \
     python3.13-dev \
-    python3-pip \
     ffmpeg \
     git \
     && rm -rf /var/lib/apt/lists/*
@@ -32,19 +30,25 @@ RUN apt-get update && apt-get install -y \
 RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.13 1 \
     && update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.13 1
 
-# Bootstrap pip for Python 3.13 (distutils removed in 3.12+)
-RUN python -m ensurepip --upgrade \
-    && python -m pip install --upgrade pip
+# uv installs the locked dependencies. It uses the Python 3.13 installed
+# above and must not download its own.
+COPY --from=ghcr.io/astral-sh/uv:0.13.17 /uv /uvx /bin/
+ENV UV_PYTHON_DOWNLOADS=0 \
+    UV_LINK_MODE=copy \
+    UV_NO_DEV=1 \
+    UV_PROJECT_ENVIRONMENT=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 # Set working directory
 WORKDIR /app
 
-# Copy requirements and install dependencies (whisperx handles PyTorch)
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install the locked dependencies into /opt/venv (whisperx handles PyTorch)
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked
 
-# Ensure cuDNN from pip is on the library path (needed for torch 2.8 + cuDNN 9.x)
-ENV LD_LIBRARY_PATH=/usr/local/lib/python3.13/dist-packages/nvidia/cudnn/lib:$LD_LIBRARY_PATH
+# Ensure the cuDNN wheel is on the library path (needed for torch 2.8 + cuDNN 9.x)
+ENV LD_LIBRARY_PATH=/opt/venv/lib/python3.13/site-packages/nvidia/cudnn/lib:$LD_LIBRARY_PATH
 
 # Copy application code
 COPY . .
