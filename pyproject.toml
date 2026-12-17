@@ -10,12 +10,26 @@ dependencies = [
     "tiktoken>=0.14.0",
     "python-dotenv>=1.2.4",
     "openai>=3.72.0",
-    # Only needed for --method transformers in utils/token_counter.py.
-    # Held on 4.x: whisperx 3.8.6 requires huggingface-hub<1.0.0 and
-    # transformers 5 requires huggingface-hub>=2.4.0.
-    "transformers>=4.57.6,<5",
+    # Used by whisperx for alignment models and by --method transformers in
+    # utils/token_counter.py. 5.10.0 is the first release with the fixes for
+    # the open security advisories.
+    "transformers>=5.10.0",
 ]
 
 [tool.uv]
 # Scripts run from the repo root. There is no importable package to build.
 package = false
+# whisperx 3.8.6 pins torch, torchaudio and torchvision to the 2.8 line,
+# caps torchcodec below 0.8 and requires huggingface-hub<1.0.0. Those pins
+# keep torch and transformers on releases with known vulnerabilities
+# (transformers 5 needs huggingface-hub>=2.4.0), so they are replaced here.
+# An override swaps out every requirement on that package, from any
+# dependency, so each entry carries its own lower bound.
+# Remove an entry once whisperx itself allows the newer version.
+override-dependencies = [
+    "torch>=2.13.0",
+    "torchaudio>=2.11.0",
+    "torchvision>=0.29.0",
+    "torchcodec>=1.0.0",
+    "huggingface-hub>=2.4.0",
+]

@@ -129,7 +129,7 @@ sudo apt update && sudo apt install -y ffmpeg
 
 ### Setup
 
-1. **(GPU only)** Install CUDA Toolkit 12.8 before WhisperX. Skip this step if using CPU only.
+1. **(GPU only)** Install CUDA Toolkit 12.x and cuDNN 9 before WhisperX. Skip this step if using CPU only. CTranslate2, which runs the Whisper model, is built against CUDA 12. On Linux, PyTorch brings its own CUDA 13.2 libraries and needs an NVIDIA driver that supports CUDA 13.
    - **Linux:** Follow the [CUDA Installation Guide for Linux](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/)
    - **Windows:** Download and install from [CUDA Downloads](https://developer.nvidia.com/cuda-downloads)
 
@@ -196,7 +196,7 @@ HUGGINGFACE_HUB_TOKEN=your_token_here
 **Option B: Login via CLI (for local installation):**
 
 ```bash
-huggingface-cli login
+hf auth login
 ```
 
 **Option C: Set environment variable:**
@@ -245,7 +245,7 @@ sl5-speech-to-text/
 ├── .env.example              # API configuration template
 ├── secure_speech_to_text.py         # Main workflow script
 ├── best_effort_delete.py     # Secure deletion helper
-├── Dockerfile                # GPU container (CUDA 12.8)
+├── Dockerfile                # GPU container (CUDA 12.8 base, PyTorch on CUDA 13.2)
 ├── Dockerfile.cpu            # CPU container
 ├── docker-compose.yml        # Docker services
 ├── input/                    # Place audio files here
@@ -265,7 +265,7 @@ sl5-speech-to-text/
 | Module not found | Run `uv sync`, then start the script with `uv run` |
 | Diarization fails | Ensure you've accepted model conditions on Hugging Face |
 | LLM summary fails | Check your `.env` configuration and that your LLM server is running |
-| Docker GPU error | Ensure NVIDIA Container Toolkit is installed |
+| Docker GPU error | Ensure NVIDIA Container Toolkit is installed and the NVIDIA driver supports CUDA 13 |
 | `WeightsUnpickler error` | Set env var: `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` (PyTorch 2.6+ issue) |
 
 ---

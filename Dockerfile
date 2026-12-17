@@ -1,4 +1,12 @@
-# Secure Speech-to-Text - GPU Dockerfile (CUDA 12.8 + cuDNN)
+# Secure Speech-to-Text - GPU Dockerfile
+#
+# Two CUDA generations live in this image:
+#   - CTranslate2 (runs the Whisper model) is built against CUDA 12. It uses
+#     cuBLAS 12 from this base image.
+#   - PyTorch (VAD, alignment, diarization) comes from PyPI with its own
+#     CUDA 13.2 and cuDNN 9 wheels inside /opt/venv.
+# Keep the base on a CUDA 12 runtime until CTranslate2 ships CUDA 13 builds.
+# The host needs an NVIDIA driver that supports CUDA 13.
 #
 # Python target: 3.13 (matches .python-version and Dockerfile.cpu).
 #
@@ -42,12 +50,14 @@ ENV PATH="/opt/venv/bin:$PATH"
 # Set working directory
 WORKDIR /app
 
-# Install the locked dependencies into /opt/venv (whisperx handles PyTorch)
+# Install the locked dependencies into /opt/venv. The torch version comes
+# from uv.lock (see override-dependencies in pyproject.toml).
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked
 
-# Ensure the cuDNN wheel is on the library path (needed for torch 2.8 + cuDNN 9.x)
+# Put the cuDNN 9 wheel that torch installs first on the library path, so
+# CTranslate2 loads the same libcudnn.so.9 as torch and not the base image's.
 ENV LD_LIBRARY_PATH=/opt/venv/lib/python3.13/site-packages/nvidia/cudnn/lib:$LD_LIBRARY_PATH
 
 # Copy application code
