@@ -70,7 +70,7 @@ Results appear in the `output/` folder.
 ### Command-Line Options
 
 ```bash
-python secure_speech_to_text.py [OPTIONS] <audio_file>
+uv run python secure_speech_to_text.py [OPTIONS] <audio_file>
 ```
 
 | Flag | Description |
@@ -85,16 +85,16 @@ python secure_speech_to_text.py [OPTIONS] <audio_file>
 
 ```bash
 # Interactive mode (prompts at each step)
-python secure_speech_to_text.py input/meeting.m4a
+uv run python secure_speech_to_text.py input/meeting.m4a
 
 # Non-interactive mode (runs full pipeline)
-python secure_speech_to_text.py input/meeting.m4a -y
+uv run python secure_speech_to_text.py input/meeting.m4a -y
 
 # Skip summary generation
-python secure_speech_to_text.py input/meeting.m4a -y --no-summary
+uv run python secure_speech_to_text.py input/meeting.m4a -y --no-summary
 
 # Custom output directory
-python secure_speech_to_text.py meeting.m4a --output-dir ./my-transcripts
+uv run python secure_speech_to_text.py meeting.m4a --output-dir ./my-transcripts
 ```
 
 ### Input/Output Folders
@@ -112,7 +112,7 @@ python secure_speech_to_text.py meeting.m4a --output-dir ./my-transcripts
 
 ### Prerequisites
 
-- **Python 3.13** (see `.python-version`). WhisperX requires `>=3.10,<3.14`, so 3.13 is the newest usable minor.
+- [uv](https://docs.astral.sh/uv/). It installs **Python 3.13** (see `.python-version`) if you don't have it. WhisperX requires `>=3.10,<3.14`, so 3.13 is the newest usable minor.
 - FFmpeg installed and on PATH
 - A local LLM server for executive summaries (optional)
 
@@ -129,26 +129,20 @@ sudo apt update && sudo apt install -y ffmpeg
 
 ### Setup
 
-1. Create and activate a virtual environment:
-
-```bash
-python -m venv .venv
-
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-
-# macOS/Linux
-source .venv/bin/activate
-```
-
-2. **(GPU only)** Install CUDA Toolkit 12.8 before WhisperX. Skip this step if using CPU only.
+1. **(GPU only)** Install CUDA Toolkit 12.8 before WhisperX. Skip this step if using CPU only.
    - **Linux:** Follow the [CUDA Installation Guide for Linux](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/)
    - **Windows:** Download and install from [CUDA Downloads](https://developer.nvidia.com/cuda-downloads)
 
-3. Install dependencies:
+2. Install the locked dependencies into `.venv`:
 
 ```bash
-pip install -r requirements.txt
+uv sync
+```
+
+3. Run the scripts with `uv run`, which uses that environment without activating it:
+
+```bash
+uv run python secure_speech_to_text.py --help
 ```
 
 4. Configure your LLM API (copy `.env.example` to `.env` and edit):
@@ -227,7 +221,7 @@ export HUGGINGFACE_HUB_TOKEN="<YOUR_TOKEN>"
 Determine token count of transcript files for sizing your LLM's context window:
 
 ```bash
-python -m utils.token_counter transcript.txt
+uv run python -m utils.token_counter transcript.txt
 ```
 
 Options:
@@ -236,7 +230,7 @@ Options:
 
 ```bash
 # Use transformers library with specific model
-python -m utils.token_counter transcript.txt --method transformers --model mistralai/Mistral-7B-v0.1
+uv run python -m utils.token_counter transcript.txt --method transformers --model mistralai/Mistral-7B-v0.1
 ```
 
 ---
@@ -246,7 +240,8 @@ python -m utils.token_counter transcript.txt --method transformers --model mistr
 ```
 sl5-speech-to-text/
 ├── README.md                 # This file
-├── requirements.txt          # Python dependencies
+├── pyproject.toml            # Python dependencies
+├── uv.lock                   # Locked dependency versions
 ├── .env.example              # API configuration template
 ├── secure_speech_to_text.py         # Main workflow script
 ├── best_effort_delete.py     # Secure deletion helper
@@ -267,7 +262,7 @@ sl5-speech-to-text/
 |---------|----------|
 | "ffmpeg not found" | Ensure ffmpeg is installed and on PATH (see Prerequisites) |
 | GPU not used | Check your PyTorch install matches your CUDA version |
-| Module not found | Run `pip install -r requirements.txt` inside your venv |
+| Module not found | Run `uv sync`, then start the script with `uv run` |
 | Diarization fails | Ensure you've accepted model conditions on Hugging Face |
 | LLM summary fails | Check your `.env` configuration and that your LLM server is running |
 | Docker GPU error | Ensure NVIDIA Container Toolkit is installed |

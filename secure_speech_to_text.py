@@ -120,7 +120,7 @@ def generate_executive_summary(transcript: str, output_dir: Path) -> bool:
     print(f"{'='*60}")
     
     if OpenAI is None:
-        print("✗ Error: openai package not installed. Run: pip install openai")
+        print("✗ Error: openai package not installed. Run: uv sync")
         return False
     
     api_base = os.getenv("API_BASE_URL", "http://localhost:1234/v1")
